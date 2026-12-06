@@ -1,6 +1,6 @@
 import type { AppContext } from "@webstudio-is/trpc-interface/index.server";
 import * as projectApi from "@webstudio-is/project/index.server";
-import { env } from "../env/env.server";
+import env from "../env/env.server";
 
 export type DefaultMerchTemplateClone = {
   id: string;
