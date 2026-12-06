@@ -27,6 +27,7 @@ import { preventCrossOriginCookie } from "~/services/no-cross-origin-cookie";
 import { allowedDestinations } from "~/services/destinations.server";
 import { redirect } from "~/services/no-store-redirect";
 import { privateNoStoreResponseHeaders } from "~/services/cache-control.server";
+import { loadDefaultMerchTemplateClone } from "~/services/default-merch-template.server";
 export { ErrorBoundary } from "~/shared/error/error-boundary";
 import { findAuthenticatedUser } from "~/services/auth.server";
 import { createContext } from "~/shared/context.server";
@@ -185,7 +186,9 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     notifications,
   } = await loadDashboardData(request);
 
-  const projectToClone = await getProjectToClone(request, context);
+  const projectToClone =
+    (await getProjectToClone(request, context)) ??
+    (await loadDefaultMerchTemplateClone(context, request));
 
   return json(
     {

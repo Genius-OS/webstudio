@@ -53,6 +53,7 @@ const environment = z.object({
   ENTRI_SECRET: z.string().optional(),
 
   PUBLISHER_HOST: z.string().default("wstd.work"),
+  DEFAULT_TEMPLATE_PROJECT_ID: z.string().optional(),
 
   STAGING_USERNAME: z.string().default("admin"),
   STAGING_PASSWORD: z.string().default("webstudio"),
@@ -118,6 +119,7 @@ const rawEnv = {
   ENTRI_APPLICATION_ID: process.env.ENTRI_APPLICATION_ID,
   ENTRI_SECRET: process.env.ENTRI_SECRET,
   PUBLISHER_HOST: process.env.PUBLISHER_HOST,
+  DEFAULT_TEMPLATE_PROJECT_ID: process.env.DEFAULT_TEMPLATE_PROJECT_ID,
   STAGING_USERNAME: process.env.STAGING_USERNAME,
   STAGING_PASSWORD: process.env.STAGING_PASSWORD,
   FEATURE_FLAGS: process.env.FEATURE_FLAGS,

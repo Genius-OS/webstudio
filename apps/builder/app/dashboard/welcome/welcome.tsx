@@ -24,10 +24,7 @@ export const Welcome = ({
         </Text>
 
         <Flex align="center" gap="3">
-          <LinkButton
-            href="https://webstudio.is/marketplace/templates/"
-            target="_blank"
-          >
+          <LinkButton href="/dashboard?useDefaultMerchTemplate=1">
             Start from a template
           </LinkButton>
           {permissions.canCreateProject && (
