@@ -5,14 +5,23 @@ import {
   createS3AssetObjectStore,
 } from "@webstudio-is/asset-uploader/server";
 import env from "~/env/env.server";
+import { resolveAssetObjectKey } from "./asset-key.server";
 
 export const fileUploadPath = "public/cgi/asset";
 
 export const getMaxAssetUploadSize = () => maxSize.parse(env.MAX_UPLOAD_SIZE);
 
+export const isS3AssetStorage = () =>
+  env.S3_ENDPOINT !== undefined &&
+  env.S3_REGION !== undefined &&
+  env.S3_ACCESS_KEY_ID !== undefined &&
+  env.S3_SECRET_ACCESS_KEY !== undefined &&
+  env.S3_BUCKET !== undefined;
+
 export const createAssetClient = () => {
   const maxUploadSize = getMaxAssetUploadSize();
   if (
+    isS3AssetStorage() &&
     env.S3_ENDPOINT !== undefined &&
     env.S3_REGION !== undefined &&
     env.S3_ACCESS_KEY_ID !== undefined &&
@@ -27,6 +36,7 @@ export const createAssetClient = () => {
       bucket: env.S3_BUCKET,
       acl: env.S3_ACL,
       maxUploadSize,
+      resolveKey: resolveAssetObjectKey,
     });
   } else {
     return createFsAssetObjectStore({

@@ -51,6 +51,7 @@ export const readFromFs = async ({
         },
       },
       contentLength: 0,
+      totalLength: file.size,
     };
   }
   const stream = createReadStream(resolvedFilepath, {
@@ -63,6 +64,7 @@ export const readFromFs = async ({
   });
   return {
     data: stream,
+    totalLength: file.size,
     contentLength:
       range === undefined
         ? file.size

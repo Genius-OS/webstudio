@@ -27,12 +27,12 @@ describe("readFromS3", () => {
     expect(sign).toHaveBeenCalledWith(
       expect.objectContaining({
         method: "GET",
-        path: "/assets/folder%2Fpost.md",
+        path: "/assets/folder/post.md",
         headers: expect.objectContaining({ Range: "bytes=10-13" }),
       })
     );
     expect(fetch).toHaveBeenCalledWith(
-      new URL("https://storage.example/assets/folder%2Fpost.md"),
+      new URL("https://storage.example/assets/folder/post.md"),
       expect.objectContaining({ method: "GET" })
     );
     expect(result.contentLength).toBe(4);

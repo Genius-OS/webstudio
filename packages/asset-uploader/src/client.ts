@@ -38,6 +38,8 @@ export type AssetObjectReader = {
   ) => Promise<{
     data: AsyncIterable<Uint8Array>;
     contentLength?: number;
+    /** full object size, known for ranged reads when the store reports it */
+    totalLength?: number;
   }>;
 };
 

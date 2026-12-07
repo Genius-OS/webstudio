@@ -7,15 +7,25 @@ import {
 import { createS3ObjectUrl } from "./object-url";
 import { createS3FetchHeaders, signS3Request } from "./request-headers";
 
+export class S3ObjectNotFoundError extends Error {
+  constructor() {
+    super("Asset file not found");
+    this.name = "S3ObjectNotFoundError";
+  }
+}
+
 export const readFromS3 = async ({
   signer,
   name,
+  key = name,
   range,
   endpoint,
   bucket,
 }: {
   signer: SignatureV4;
   name: string;
+  /** object key, defaults to name */
+  key?: string;
   range?: AssetReadRange;
   endpoint: string;
   bucket: string;
@@ -23,7 +33,7 @@ export const readFromS3 = async ({
   if (range !== undefined) {
     validateAssetReadRange(range);
   }
-  const url = createS3ObjectUrl({ endpoint, bucket, key: name });
+  const url = createS3ObjectUrl({ endpoint, bucket, key });
   const headers = {
     "x-amz-content-sha256": "UNSIGNED-PAYLOAD",
     ...(range === undefined
@@ -40,6 +50,10 @@ export const readFromS3 = async ({
     method: request.method,
     headers: createS3FetchHeaders(request.headers),
   });
+  if (response.status === 404) {
+    await response.body?.cancel();
+    throw new S3ObjectNotFoundError();
+  }
   if (response.ok === false || response.body === null) {
     throw new Error("Cannot read asset file");
   }
@@ -48,8 +62,13 @@ export const readFromS3 = async ({
   }
   const contentLengthHeader = response.headers.get("content-length");
   const contentLength = Number(contentLengthHeader);
+  const totalLength = Number(
+    response.headers.get("content-range")?.split("/")[1] ??
+      (range === undefined ? contentLengthHeader : undefined)
+  );
   return {
     data: response.body as unknown as AsyncIterable<Uint8Array>,
+    ...(Number.isFinite(totalLength) ? { totalLength } : {}),
     ...(contentLengthHeader !== null && Number.isFinite(contentLength)
       ? { contentLength }
       : {}),

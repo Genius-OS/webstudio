@@ -7,7 +7,8 @@ import { wsImageLoader } from "@webstudio-is/image";
 import { decodePathFragment } from "@webstudio-is/sdk";
 import env from "~/env/env.server";
 import { getImageNameAndType } from "~/builder/shared/assets/asset-utils";
-import { fileUploadPath } from "~/shared/asset-client";
+import { fileUploadPath, isS3AssetStorage } from "~/shared/asset-client";
+import { serveS3Asset } from "~/shared/asset-serve.server";
 
 const imageParams = z.object({
   width: z.string().transform((value) => Math.round(parseFloat(value))),
@@ -104,14 +105,23 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
     return fetch(name);
   }
   const filePath = join(process.cwd(), fileUploadPath, name);
+  const [contentType] = getImageNameAndType(name) ?? ["image/png"];
+
+  if (isS3AssetStorage()) {
+    const response = await serveS3Asset({
+      name,
+      headers: { "content-type": contentType },
+    });
+    if (response !== undefined) {
+      return response;
+    }
+  }
 
   if (existsSync(filePath) === false) {
     throw new Response("Not found", {
       status: 404,
     });
   }
-
-  const [contentType] = getImageNameAndType(name) ?? ["image/png"];
 
   return new Response(
     createReadableStreamFromReadable(createReadStream(filePath)),

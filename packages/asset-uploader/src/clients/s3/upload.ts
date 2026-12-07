@@ -15,6 +15,7 @@ import type { AssetInfoFallback } from "../../client";
 export const uploadToS3 = async ({
   signer,
   name,
+  key = name,
   type,
   data: dataStream,
   maxSize,
@@ -26,6 +27,8 @@ export const uploadToS3 = async ({
 }: {
   signer: SignatureV4;
   name: string;
+  /** object key, defaults to name */
+  key?: string;
   type: string;
   data: AsyncIterable<Uint8Array>;
   maxSize: number;
@@ -46,7 +49,7 @@ export const uploadToS3 = async ({
   const url = createS3ObjectUrl({
     endpoint,
     bucket,
-    key: name,
+    key,
   });
 
   // Use proper MIME type based on file extension instead of generic type category

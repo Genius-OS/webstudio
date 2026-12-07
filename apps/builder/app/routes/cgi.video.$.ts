@@ -4,7 +4,8 @@ import { createReadableStreamFromReadable } from "@remix-run/node";
 import type { LoaderFunctionArgs } from "@remix-run/server-runtime";
 import env from "~/env/env.server";
 import { getMimeTypeByFilename, decodePathFragment } from "@webstudio-is/sdk";
-import { fileUploadPath } from "~/shared/asset-client";
+import { fileUploadPath, isS3AssetStorage } from "~/shared/asset-client";
+import { serveS3Asset } from "~/shared/asset-serve.server";
 
 // this route used as proxy for videos to cloudflare endpoint or serve local files
 // https://developers.cloudflare.com/fundamentals/get-started/reference/cdn-cgi-endpoint/
@@ -45,14 +46,24 @@ export const loader = async ({ request }: LoaderFunctionArgs) => {
   }
 
   const filePath = join(process.cwd(), fileUploadPath, name);
+  const contentType = getMimeTypeByFilename(name);
+
+  if (isS3AssetStorage()) {
+    const response = await serveS3Asset({
+      name,
+      headers: { "content-type": contentType, "accept-ranges": "bytes" },
+      rangeHeader: request.headers.get("range"),
+    });
+    if (response !== undefined) {
+      return response;
+    }
+  }
 
   if (existsSync(filePath) === false) {
     throw new Response("Not found", {
       status: 404,
     });
   }
-
-  const contentType = getMimeTypeByFilename(name);
 
   return new Response(
     createReadableStreamFromReadable(createReadStream(filePath)),

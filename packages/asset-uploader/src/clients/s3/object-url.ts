@@ -8,4 +8,8 @@ export const createS3ObjectUrl = ({
   endpoint: string;
   bucket: string;
   key: string;
-}) => new URL(`/${bucket}/${extendedEncodeURIComponent(key)}`, endpoint);
+}) =>
+  new URL(
+    `/${bucket}/${key.split("/").map(extendedEncodeURIComponent).join("/")}`,
+    endpoint
+  );
