@@ -11,6 +11,8 @@ services:
     environment:
       PORT: "5176"
       HOST: "0.0.0.0"
+    volumes:
+      - genius_webstudio_assets:/app/apps/builder/public/cgi/asset
     depends_on:
       db:
         condition: service_healthy
@@ -53,5 +55,8 @@ services:
 
 volumes:
   genius_webstudio_pg:
+    labels:
+      - genius.keep=true
+  genius_webstudio_assets:
     labels:
       - genius.keep=true
