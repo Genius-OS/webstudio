@@ -18,8 +18,8 @@ vi.mock("~/shared/asset-client", () => ({
 }));
 vi.mock("~/env/env.server", () => ({ default: {} }));
 
-const { loader: assetLoader } = await import("./cgi.asset.$");
-const { loader: videoLoader } = await import("./cgi.video.$");
+const { loader: assetLoader } = await import("../routes/cgi.asset.$");
+const { loader: videoLoader } = await import("../routes/cgi.video.$");
 
 const stream = (text: string) => ({
   async *[Symbol.asyncIterator]() {
